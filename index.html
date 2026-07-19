@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic Tac Toe</title>
+<style>
+  :root {
+    --bg-1: #0f0c29;
+    --bg-2: #302b63;
+    --bg-3: #24243e;
+    --panel: rgba(255, 255, 255, 0.06);
+    --panel-border: rgba(255, 255, 255, 0.12);
+    --x-color: #00e5ff;
+    --o-color: #ff5cb3;
+    --text: #f5f5f7;
+    --muted: #a3a3b8;
+    --accent: #7c5cff;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: linear-gradient(135deg, var(--bg-1), var(--bg-2), var(--bg-3));
+    background-size: 200% 200%;
+    animation: gradientShift 12s ease infinite;
+    color: var(--text);
+    padding: 24px;
+  }
+
+  @keyframes gradientShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .app {
+    width: 100%;
+    max-width: 420px;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 24px;
+    padding: 32px;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+    text-align: center;
+  }
+
+  h1 {
+    margin: 0 0 4px;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    background: linear-gradient(90deg, var(--x-color), var(--o-color));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .subtitle {
+    margin: 0 0 24px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .status {
+    margin-bottom: 20px;
+    font-size: 18px;
+    font-weight: 600;
+    min-height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .status .turn-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .cell {
+    aspect-ratio: 1 / 1;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--panel-border);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(32px, 9vw, 48px);
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.15s ease, border-color 0.2s ease;
+    user-select: none;
+    position: relative;
+  }
+
+  .cell:hover:not(.taken):not(.disabled) {
+    background: rgba(255, 255, 255, 0.12);
+    transform: translateY(-2px);
+    border-color: var(--accent);
+  }
+
+  .cell:active:not(.taken):not(.disabled) {
+    transform: translateY(0);
+  }
+
+  .cell.x-mark {
+    color: var(--x-color);
+    text-shadow: 0 0 18px rgba(0, 229, 255, 0.6);
+  }
+
+  .cell.o-mark {
+    color: var(--o-color);
+    text-shadow: 0 0 18px rgba(255, 92, 179, 0.6);
+  }
+
+  .cell.pop {
+    animation: pop 0.25s ease;
+  }
+
+  @keyframes pop {
+    0% { transform: scale(0.5); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .cell.win {
+    background: rgba(124, 92, 255, 0.25);
+    border-color: var(--accent);
+    box-shadow: 0 0 20px rgba(124, 92, 255, 0.5);
+  }
+
+  .controls {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+  }
+
+  button.reset {
+    appearance: none;
+    border: none;
+    outline: none;
+    padding: 12px 28px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+    background: linear-gradient(90deg, var(--accent), #5c8dff);
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.2s ease;
+    box-shadow: 0 6px 20px rgba(124, 92, 255, 0.35);
+  }
+
+  button.reset:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 26px rgba(124, 92, 255, 0.5);
+  }
+
+  button.reset:active {
+    transform: translateY(0);
+  }
+
+  .scoreboard {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--panel-border);
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .score {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .score .value {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .score.x .value { color: var(--x-color); }
+  .score.o .value { color: var(--o-color); }
+</style>
+</head>
+<body>
+  <div class="app">
+    <h1>Tic Tac Toe</h1>
+    <p class="subtitle">Two players, take turns tapping a square</p>
+
+    <div class="status" id="status">Player X's turn</div>
+
+    <div class="board" id="board"></div>
+
+    <div class="controls">
+      <button class="reset" id="resetBtn">New Round</button>
+    </div>
+
+    <div class="scoreboard">
+      <div class="score x">
+        <span class="value" id="scoreX">0</span>
+        <span>Player X</span>
+      </div>
+      <div class="score draws">
+        <span class="value" id="scoreDraw">0</span>
+        <span>Draws</span>
+      </div>
+      <div class="score o">
+        <span class="value" id="scoreO">0</span>
+        <span>Player O</span>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const boardEl = document.getElementById('board');
+  const statusEl = document.getElementById('status');
+  const resetBtn = document.getElementById('resetBtn');
+  const scoreXEl = document.getElementById('scoreX');
+  const scoreOEl = document.getElementById('scoreO');
+  const scoreDrawEl = document.getElementById('scoreDraw');
+
+  const WIN_LINES = [
+    [0, 1, 2], [3, 4, 5], [6, 7, 8],
+    [0, 3, 6], [1, 4, 7], [2, 5, 8],
+    [0, 4, 8], [2, 4, 6]
+  ];
+
+  let cells = Array(9).fill(null);
+  let currentPlayer = 'X';
+  let gameOver = false;
+  let scores = { X: 0, O: 0, draws: 0 };
+
+  function buildBoard() {
+    boardEl.innerHTML = '';
+    for (let i = 0; i < 9; i++) {
+      const cell = document.createElement('div');
+      cell.classList.add('cell');
+      cell.dataset.index = i;
+      cell.addEventListener('click', () => handleMove(i));
+      boardEl.appendChild(cell);
+    }
+  }
+
+  function handleMove(index) {
+    if (gameOver || cells[index]) return;
+
+    cells[index] = currentPlayer;
+    const cellEl = boardEl.children[index];
+    cellEl.textContent = currentPlayer;
+    cellEl.classList.add('taken', currentPlayer === 'X' ? 'x-mark' : 'o-mark', 'pop');
+
+    const winInfo = checkWin();
+    if (winInfo) {
+      gameOver = true;
+      winInfo.line.forEach(i => boardEl.children[i].classList.add('win'));
+      statusEl.textContent = `Player ${winInfo.winner} wins!`;
+      scores[winInfo.winner]++;
+      updateScoreboard();
+      disableBoard();
+      return;
+    }
+
+    if (cells.every(c => c !== null)) {
+      gameOver = true;
+      statusEl.textContent = "It's a draw!";
+      scores.draws++;
+      updateScoreboard();
+      return;
+    }
+
+    currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+    statusEl.textContent = `Player ${currentPlayer}'s turn`;
+  }
+
+  function checkWin() {
+    for (const line of WIN_LINES) {
+      const [a, b, c] = line;
+      if (cells[a] && cells[a] === cells[b] && cells[a] === cells[c]) {
+        return { winner: cells[a], line };
+      }
+    }
+    return null;
+  }
+
+  function disableBoard() {
+    Array.from(boardEl.children).forEach(cell => cell.classList.add('disabled'));
+  }
+
+  function updateScoreboard() {
+    scoreXEl.textContent = scores.X;
+    scoreOEl.textContent = scores.O;
+    scoreDrawEl.textContent = scores.draws;
+  }
+
+  function resetRound() {
+    cells = Array(9).fill(null);
+    currentPlayer = 'X';
+    gameOver = false;
+    statusEl.textContent = `Player ${currentPlayer}'s turn`;
+    buildBoard();
+  }
+
+  resetBtn.addEventListener('click', resetRound);
+
+  buildBoard();
+</script>
+</body>
+</html>
